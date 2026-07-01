@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FI Trajectory</title>
+<!-- PWA / add-to-home-screen -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FI">
+<meta name="theme-color" content="#0D1117">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230D1117'/%3E%3Cpath d='M55 130 V55 h60 l-14 18 14 18 H55' fill='none' stroke='%234FD1C5' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22FI%20Trajectory%22%2C%22short_name%22%3A%22FI%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230D1117%22%2C%22theme_color%22%3A%22%230D1117%22%2C%22start_url%22%3A%22.%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2527http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527%2520viewBox%3D%25270%25200%2520180%2520180%2527%253E%253Crect%2520width%3D%2527180%2527%2520height%3D%2527180%2527%2520rx%3D%252740%2527%2520fill%3D%2527%25230D1117%2527%2F%253E%253Cpath%2520d%3D%2527M55%2520130%2520V55%2520h60%2520l-14%252018%252014%252018%2520H55%2527%2520fill%3D%2527none%2527%2520stroke%3D%2527%25234FD1C5%2527%2520stroke-width%3D%25279%2527%2520stroke-linejoin%3D%2527round%2527%2520stroke-linecap%3D%2527round%2527%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22180x180%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<style>
+  :root{
+    --bg:#0D1117; --panel:#151A21; --panel2:#1B222B; --border:#232B36;
+    --ink:#E8ECF1; --muted:#8B97A6; --faint:#5C6675;
+    --teal:#4FD1C5; --amber:#F2B45A; --green:#57C784;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+  h1{font-size:18px;font-weight:600;letter-spacing:-.02em;margin:0}
+  .sub{color:var(--faint);font-size:12px;margin:2px 0 16px}
+  .head{display:flex;align-items:center;justify-content:space-between}
+  .btn{background:var(--panel2);border:1px solid var(--border);color:var(--muted);
+    border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer}
+  .btn.teal{color:var(--teal)} .btn.amber{color:var(--amber)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .card .lbl{color:var(--muted);font-size:11px;margin-bottom:6px}
+  .card .val{font-size:20px;font-weight:600;letter-spacing:-.02em}
+  .card .sub2{font-size:11px;color:var(--faint);margin-top:2px}
+  .prog-track{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden}
+  .prog-fill{height:100%;background:var(--teal);transition:width .3s}
+  .prog-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+  .chart{background:var(--panel);border:1px solid var(--border);border-radius:10px;
+    padding:12px;margin:14px 0}
+  .section-title{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  input{background:var(--panel2);border:1px solid var(--border);color:var(--ink);
+    border-radius:6px;padding:7px 8px;font-size:14px;width:100%;outline:none;
+    font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  input[type=text]{font-family:system-ui,sans-serif}
+  input:focus{border-color:var(--teal)}
+  input[type=range]{accent-color:var(--teal);padding:0}
+  .hrow{display:grid;grid-template-columns:1fr 76px 66px 52px 26px;gap:6px;align-items:center;margin-bottom:7px}
+  .hhead{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.04em;padding:0 2px}
+  .del{background:none;border:none;color:var(--faint);cursor:pointer;font-size:16px;padding:2px}
+  .arow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .arow label{font-size:13px;color:var(--muted)}
+  .arow .in{width:110px}
+  .note{color:var(--faint);font-size:11px;line-height:1.5;margin-top:16px}
+  .right{text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>⚑ FI Trajectory</h1>
+    <div style="display:flex;gap:8px">
+      <button class="btn teal" id="toggleReal">Today's €</button>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+  </div>
+  <div class="sub" id="modeSub"></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="prog-row"><span>Progress to FI (today)</span><span class="mono" id="progPct">0%</span></div>
+  <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+
+  <div class="chart"><div id="chart"></div><div class="mono" id="crossLabel" style="text-align:center;font-size:12px;color:var(--green);margin-top:4px"></div></div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-title"><span>Positions</span><button class="btn teal" id="add">+ Add</button></div>
+    <div class="hrow hhead"><span>Position</span><span class="right">Value €</span><span class="right">€/mo</span><span class="right">Ret %</span><span></span></div>
+    <div id="holdings"></div>
+    <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between">
+      <span>Total in / month</span><span class="mono" id="totalIn" style="color:var(--ink)"></span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-title"><span>Cash &amp; liquidity</span></div>
+    <div class="arow"><label>Cash on hand (today €)</label><input type="number" step="100" id="cashValue" class="in"></div>
+    <div class="arow"><label>Interest / yield %</label><input type="number" step="0.1" id="cashYield" class="in"></div>
+    <div style="border-top:1px solid var(--border);padding-top:10px;font-size:11px;color:var(--muted);line-height:1.5">
+      Counts toward your total and FI progress, but sits outside the growth engine. Leave yield at 0 for idle cash, or set your Tagesgeld rate.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title"><span>Assumptions</span></div>
+    <div class="arow"><label id="horizonLbl">Horizon</label><input type="range" min="5" max="40" id="horizon" class="in"></div>
+    <div class="arow"><label>Inflation %</label><input type="number" step="0.1" id="inflation" class="in"></div>
+    <div class="arow"><label>Safe withdrawal %</label><input type="number" step="0.1" id="swr" class="in"></div>
+    <div class="arow"><label>Monthly spend (today €)</label><input type="number" step="100" id="monthlySpend" class="in"></div>
+    <div style="border-top:1px solid var(--border);padding-top:10px;font-size:11px;color:var(--muted);line-height:1.5">
+      FI number = annual spend ÷ SWR = <span class="mono" id="fireInline" style="color:var(--amber)"></span> in today's euros.
+    </div>
+  </div>
+
+  <p class="note">Deterministic projection with fixed return assumptions — a planning estimate, not a forecast. Real markets vary year to year (sequence risk matters near FI), and this ignores German tax on gains (Abgeltungsteuer, Vorabpauschale), which lowers realised returns. Update "Value €" from your N26 balance whenever you like. Data is stored only on this device.</p>
+</div>
+
+<script>
+const CY = new Date().getFullYear();
+const KEY = "fi_trajectory_v1";
+const DEFAULT = {
+  holdings:[
+    {name:"iShares Core MSCI World", value:0, contrib:100, ret:7.0},
+    {name:"iShares Core S&P 500", value:0, contrib:0, ret:7.0},
+    {name:"S&P 500 Info Tech Sector", value:0, contrib:0, ret:9.0},
+    {name:"NVDA (satellite)", value:0, contrib:300, ret:11.0}
+  ],
+  horizon:20, inflation:2.0, swr:3.5, monthlySpend:2500, showNominal:false,
+  cashValue:0, cashYield:0
+};
+let S = load();
+
+function load(){ try{ const r=localStorage.getItem(KEY); if(r) return Object.assign({}, DEFAULT, JSON.parse(r)); }catch(e){} return JSON.parse(JSON.stringify(DEFAULT)); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const num = v => { const n=parseFloat(v); return isFinite(n)?n:0; };
+const eur = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(isFinite(n)?n:0);
+
+function project(){
+  const infl=num(S.inflation)/100, months=num(S.horizon)*12;
+  const bal=S.holdings.map(h=>num(h.value));
+  const rm=S.holdings.map(h=>{const nom=num(h.ret)/100; const ra=(1+nom)/(1+infl)-1; return Math.pow(1+ra,1/12)-1;});
+  const con=S.holdings.map(h=>num(h.contrib));
+  let cash=num(S.cashValue);
+  const cashRm=(()=>{const nom=num(S.cashYield)/100; const ra=(1+nom)/(1+infl)-1; return Math.pow(1+ra,1/12)-1;})();
+  const fireReal = S.swr>0 ? (num(S.monthlySpend)*12)/(num(S.swr)/100) : 0;
+  const rows=[]; let cross=null;
+  for(let m=0;m<=months;m++){
+    if(m%12===0){ const yr=m/12, f=Math.pow(1+infl,yr); const t=bal.reduce((a,b)=>a+b,0)+cash;
+      rows.push({year:CY+yr,yr,real:t,nominal:t*f,fireReal,fireNominal:fireReal*f});
+      if(!cross && fireReal>0 && t>=fireReal) cross={year:CY+yr,yr,real:t,nominal:t*f};
+    }
+    for(let i=0;i<bal.length;i++) bal[i]=bal[i]*(1+rm[i])+con[i];
+    cash=cash*(1+cashRm);
+  }
+  return {rows,fireReal,cross,startTotal:S.holdings.reduce((a,h)=>a+num(h.value),0)+num(S.cashValue)};
+}
+
+function drawChart(rows,cross){
+  const W=608,H=240,padL=52,padR=12,padT=10,padB=24;
+  const nom=S.showNominal, vk=nom?"nominal":"real", fk=nom?"fireNominal":"fireReal";
+  const maxV=Math.max(...rows.map(r=>Math.max(r[vk],r[fk])),1)*1.1;
+  const x=i=>padL+(W-padL-padR)*(i/(rows.length-1));
+  const y=v=>padT+(H-padT-padB)*(1-v/maxV);
+  const path=rows.map((r,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(r[vk]).toFixed(1)).join(" ");
+  const fireY=y(rows[0][fk]);
+  const fmt=v=> v>=1e6?"€"+(v/1e6).toFixed(1)+"M":"€"+Math.round(v/1000)+"k";
+  let ticks=""; for(let g=0;g<=4;g++){const v=maxV*g/4; const yy=y(v);
+    ticks+=`<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="var(--border)" stroke-dasharray="2 4"/>`+
+           `<text x="${padL-6}" y="${yy+4}" fill="var(--muted)" font-size="10" text-anchor="end" font-family="monospace">${fmt(v)}</text>`;}
+  let xlab=""; const step=Math.ceil(rows.length/6);
+  for(let i=0;i<rows.length;i+=step){ xlab+=`<text x="${x(i)}" y="${H-6}" fill="var(--muted)" font-size="10" text-anchor="middle" font-family="monospace">${rows[i].year}</text>`;}
+  const crossDot = cross ? `<circle cx="${x(cross.yr)}" cy="${y(nom?cross.nominal:cross.real)}" r="5" fill="var(--green)" stroke="var(--bg)" stroke-width="2"/>` : "";
+  document.getElementById("chart").innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
+      ${ticks}
+      <line x1="${padL}" y1="${fireY}" x2="${W-padR}" y2="${fireY}" stroke="var(--amber)" stroke-dasharray="5 4"/>
+      <path d="${path}" fill="none" stroke="var(--teal)" stroke-width="2.4"/>
+      ${crossDot}${xlab}
+    </svg>`;
+}
+
+function renderHoldings(){
+  const el=document.getElementById("holdings"); el.innerHTML="";
+  S.holdings.forEach((h,idx)=>{
+    const row=document.createElement("div"); row.className="hrow";
+    row.innerHTML=
+      `<input type="text" value="${(h.name||"").replace(/"/g,'&quot;')}" data-i="${idx}" data-f="name">
+       <input type="number" value="${h.value}" class="right" data-i="${idx}" data-f="value">
+       <input type="number" value="${h.contrib}" class="right" data-i="${idx}" data-f="contrib">
+       <input type="number" step="0.1" value="${h.ret}" class="right" data-i="${idx}" data-f="ret">
+       <button class="del" data-del="${idx}">🗑</button>`;
+    el.appendChild(row);
+  });
+  el.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",e=>{
+    const i=+e.target.dataset.i, f=e.target.dataset.f;
+    S.holdings[i][f]= f==="name"? e.target.value : e.target.value;
+    save(); renderOutputs();
+  }));
+  el.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",e=>{
+    S.holdings.splice(+e.target.dataset.del,1); save(); renderHoldings(); renderOutputs();
+  }));
+}
+
+function renderOutputs(){
+  const {rows,fireReal,cross,startTotal}=project();
+  const nom=S.showNominal;
+  const endRow=rows[rows.length-1]||{real:0,nominal:0};
+  const projEnd = nom?endRow.nominal:endRow.real;
+  const fireDisp = nom? fireReal*Math.pow(1+num(S.inflation)/100,num(S.horizon)) : fireReal;
+  const monthlyIn=S.holdings.reduce((a,h)=>a+num(h.contrib),0);
+  const prog = fireReal>0?Math.min(1,startTotal/fireReal):0;
+
+  document.getElementById("modeSub").textContent =
+    "Projected in "+(nom?"future (nominal) euros":"today's purchasing power")+" · real return = expected return − inflation";
+  document.getElementById("stats").innerHTML =
+    card("Current portfolio",eur(startTotal),"+"+eur(monthlyIn)+"/mo in","var(--ink)")+
+    card("Projected · "+S.horizon+"y",eur(projEnd),"","var(--teal)")+
+    card("FI number",eur(fireDisp),S.swr+"% SWR","var(--amber)")+
+    card("Years to FI",cross?cross.yr+" yr":"—",cross?"≈ "+cross.year:"beyond horizon",cross?"var(--green)":"var(--faint)");
+  document.getElementById("progPct").textContent=(prog*100).toFixed(1)+"%";
+  document.getElementById("progFill").style.width=(prog*100)+"%";
+  document.getElementById("totalIn").textContent=eur(monthlyIn);
+  document.getElementById("fireInline").textContent=eur(fireReal);
+  document.getElementById("crossLabel").textContent = cross? "FI reached ~"+cross.year+" · "+eur(nom?cross.nominal:cross.real) : "";
+  drawChart(rows,cross);
+}
+function card(lbl,val,sub,color){
+  return `<div class="card"><div class="lbl">${lbl}</div><div class="val mono" style="color:${color}">${val}</div>${sub?`<div class="sub2">${sub}</div>`:""}</div>`;
+}
+
+// assumptions bindings
+function syncAssumptions(){
+  document.getElementById("horizon").value=S.horizon;
+  document.getElementById("horizonLbl").textContent="Horizon · "+S.horizon+" years";
+  document.getElementById("inflation").value=S.inflation;
+  document.getElementById("swr").value=S.swr;
+  document.getElementById("monthlySpend").value=S.monthlySpend;
+  document.getElementById("cashValue").value=S.cashValue;
+  document.getElementById("cashYield").value=S.cashYield;
+  document.getElementById("toggleReal").textContent=S.showNominal?"Nominal €":"Today's €";
+  document.getElementById("toggleReal").className="btn "+(S.showNominal?"amber":"teal");
+}
+document.getElementById("horizon").addEventListener("input",e=>{S.horizon=+e.target.value;document.getElementById("horizonLbl").textContent="Horizon · "+S.horizon+" years";save();renderOutputs();});
+["inflation","swr","monthlySpend","cashValue","cashYield"].forEach(id=>document.getElementById(id).addEventListener("input",e=>{S[id]=num(e.target.value);save();renderOutputs();}));
+document.getElementById("toggleReal").addEventListener("click",()=>{S.showNominal=!S.showNominal;save();syncAssumptions();renderOutputs();});
+document.getElementById("add").addEventListener("click",()=>{S.holdings.push({name:"New position",value:0,contrib:0,ret:7.0});save();renderHoldings();renderOutputs();});
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Reset all inputs to defaults?")){S=JSON.parse(JSON.stringify(DEFAULT));save();syncAssumptions();renderHoldings();renderOutputs();}});
+
+syncAssumptions(); renderHoldings(); renderOutputs();
+</script>
+</body>
+</html>
